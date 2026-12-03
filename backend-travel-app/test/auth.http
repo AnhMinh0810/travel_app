@@ -1,0 +1,57 @@
+### =============================================
+### Auth API - Test File (VS Code REST Client)
+### =============================================
+
+@baseUrl = http://localhost:3000
+@email = test@gmail.com
+@password = 123456
+
+### 1. ĐĂNG KÝ TÀI KHOẢN
+# Gửi POST /auth/register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}",
+  "fullName": "Nguyễn Văn A"
+}
+
+### 2. ĐĂNG NHẬP
+# Gửi POST /auth/login
+# → Copy access_token từ response và dán vào @token bên dưới
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "{{password}}"
+}
+
+### 3. LẤY THÔNG TIN USER (cần Bearer Token)
+# Dán access_token từ bước 2 vào đây:
+@token = eyJhbGciOiJFUzI1NiIsImtpZCI6ImNjOGI4YzQ3LWVmOTEtNGIyYS1iZGYzLTk3MWI0MGRhYTBiNiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJodHRwczovL2docmxsZXF4bmF5ZmF4cXFzcnZlLnN1cGFiYXNlLmNvL2F1dGgvdjEiLCJzdWIiOiJhNGYzYmMzYi03ZTk1LTRlZjgtOTY1Ni04OGY3NjJiOWM4YjciLCJhdWQiOiJhdXRoZW50aWNhdGVkIiwiZXhwIjoxNzkwNzA2NTY5LCJpYXQiOjE3OTA3MDI5NjksImVtYWlsIjoidGVzdEBnbWFpbC5jb20iLCJwaG9uZSI6IiIsImFwcF9tZXRhZGF0YSI6eyJwcm92aWRlciI6ImVtYWlsIiwicHJvdmlkZXJzIjpbImVtYWlsIl19LCJ1c2VyX21ldGFkYXRhIjp7ImVtYWlsIjoidGVzdEBnbWFpbC5jb20iLCJlbWFpbF92ZXJpZmllZCI6dHJ1ZSwiZnVsbF9uYW1lIjoiTmd1eeG7hW4gVsSDbiBBIiwicGhvbmVfdmVyaWZpZWQiOmZhbHNlLCJzdWIiOiJhNGYzYmMzYi03ZTk1LTRlZjgtOTY1Ni04OGY3NjJiOWM4YjcifSwicm9sZSI6ImF1dGhlbnRpY2F0ZWQiLCJhYWwiOiJhYWwxIiwiYW1yIjpbeyJtZXRob2QiOiJwYXNzd29yZCIsInRpbWVzdGFtcCI6MTc5MDcwMjk2OX1dLCJzZXNzaW9uX2lkIjoiYTU3M2Q0N2ItZDY0NC00MDg1LWE4OGMtZDhhMTQ5NzM1NDk3IiwiaXNfYW5vbnltb3VzIjpmYWxzZX0.tC9TPZsofvOR1wii5mbPPHq1iCsvFxCvX32xVgqvgdl4IGYOkwVlSIdd-FbUsNI5mopOi5HluSKKZt5A7RThxA
+
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### 4. TEST VALIDATION - thiếu field
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "invalid-email",
+  "password": "123"
+}
+
+### 5. TEST ĐĂNG NHẬP SAI MẬT KHẨU
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{email}}",
+  "password": "wrong-password"
+}
+
+### 6. TEST GET /me KHÔNG CÓ TOKEN (expect 401)
+GET {{baseUrl}}/auth/me
